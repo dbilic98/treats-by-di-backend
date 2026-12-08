@@ -1,0 +1,155 @@
+openapi: 3.0.3
+info:
+  title: Treats by DI Backend - Product Catalog API
+  description: |
+    Read-only public API for the Product Catalog (Treats by DI). Backend only.
+    Unavailable products are not exposed (404 for single-product lookup).
+  version: 1.0.0
+servers:
+  - url: /api/v1
+    description: API v1 (relative to server base)
+paths:
+  /products:
+    get:
+      summary: List available products
+      description: Returns all products with availability true. Returns an empty array when none are available.
+      operationId: listAvailableProducts
+      tags:
+        - Products
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductResponse'
+              examples:
+                example:
+                  value:
+                    - id: 1
+                      name: "Granola s orasima"
+                      description: "Zobene pahuljice, sjemenke lana, orasi, med, kokosovo ulje."
+                      price: 13.00
+                      packageWeight: 500
+                      available: true
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /products/{id}:
+    get:
+      summary: Get an available product by id
+      description: |
+        Returns the product if it exists and is available. Returns 404 if the product does not exist
+        or is unavailable. Returns 400 if {id} is not a valid numeric Long.
+      operationId: getProductById
+      tags:
+        - Products
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Numeric product identifier (Long)
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '400':
+          description: Invalid id format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Product not found or not available in public catalog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    ProductResponse:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - price
+        - packageWeight
+        - available
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+          multipleOf: 0.01
+          description: BAM (KM), serialized with two decimal places (e.g. 13.00). No currency symbol.
+          example: 13.00
+        packageWeight:
+          type: integer
+          description: Package weight in grams.
+          example: 500
+        available:
+          type: boolean
+    ErrorResponse:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+        - errors
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp
+        status:
+          type: integer
+          description: HTTP status code
+        error:
+          type: string
+          description: Short error reason/type
+        message:
+          type: string
+          description: Human-readable summary
+        path:
+          type: string
+          description: Request path
+        errors:
+          type: array
+          description: Field/validation errors; may be empty for non-validation errors
+          items:
+            $ref: '#/components/schemas/FieldError'
+    FieldError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+        message:
+          type: string
