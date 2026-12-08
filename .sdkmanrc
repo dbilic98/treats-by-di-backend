@@ -1,0 +1,17 @@
+# SDKMAN environment pin for the Treats by DI backend (.specify/memory/constitution.md: Java 25).
+#
+# Activate for this shell:
+#   sdk env
+#
+# If the pinned versions are not installed yet (downloads them once):
+#   sdk env install
+#
+# Optional: switch automatically when you cd into this repo by setting
+#   sdkman_auto_env=true
+# in $SDKMAN_DIR/etc/config.
+#
+# Note: the JDK may also be installed system-wide (e.g. Temurin in
+# /Library/Java/JavaVirtualMachines). scripts/java-env.sh uses whichever
+# JDK 25 it finds first, so both setups work.
+java=25.0.5.1-tem
+maven=3.9.10

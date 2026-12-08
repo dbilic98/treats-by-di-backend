@@ -22,7 +22,33 @@ This guide is a **validation/run guide**, not implementation instructions. It re
 - **Flyway** migrations applied by the application on startup (or equivalent controlled process) as designed
 - Backend configured with database credentials via environment/secure config (no secrets in repo)
 
-> Exact commands depend on the final Spring Boot application name and properties; adjust to the repo’s `README` or application config once initialized.
+### Java 25 environment setup
+
+The repo pins Java 25 in `.sdkmanrc` (`java=25.0.5.1-tem`, `maven=3.9.10`). Pick whichever option matches your setup; both are scoped to this repo and avoid re-exporting `JAVA_HOME` by hand.
+
+**Option A — SDKMAN (reproducible, downloads the pinned JDK if missing):**
+
+```bash
+cd <repo-root>
+sdk env install   # first time only; installs the versions pinned in .sdkmanrc
+sdk env           # activates them for the current shell
+java -version     # expect: openjdk version "25.x"
+mvn -v            # expect: Java version: 25.x
+```
+
+Optional: set `sdkman_auto_env=true` in `$SDKMAN_DIR/etc/config` so entering this directory activates the pinned JDK automatically.
+
+**Option B — source the helper (uses an already-installed JDK 25, e.g. Temurin):**
+
+```bash
+cd <repo-root>
+source scripts/java-env.sh   # resolves JDK 25, exports JAVA_HOME and PATH
+java -version                 # expect: openjdk version "25.x"
+```
+
+The helper looks for JDK 25 in SDKMAN candidates, then macOS `/usr/libexec/java_home -v 25`, then an existing `JAVA_HOME`, and exits with a clear error if none is found. The exports last for the current shell only; re-source it in each new shell.
+
+> Exact run commands depend on the final Spring Boot application name and properties; adjust to the repo’s `README` or application config once initialized.
 
 ## Expected configuration (high level)
 
